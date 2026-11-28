@@ -1,0 +1,133 @@
+---
+config:
+  er:
+    layoutDirection: TB
+---
+erDiagram
+    USUARIO ||--o| CLIENTE : "se especializa en"
+    CLIENTE ||--o{ PEDIDO : "realiza"
+    PEDIDO ||--|{ DETALLE_PEDIDO : "incluye"
+    COLECCIONABLE ||--o{ DETALLE_PEDIDO : "se vende en"
+    PEDIDO ||--o{ PAGO : "se paga con"
+    COLECCIONABLE ||--o{ MOVIMIENTO_INVENTARIO : "modifica el stock en"
+    DETALLE_PEDIDO |o--o{ MOVIMIENTO_INVENTARIO : "origina salida"
+    USUARIO |o--o{ MOVIMIENTO_INVENTARIO : "registra"
+    DETALLE_PEDIDO ||--o| RESENA : "es reseñado en"
+    DOCUMENTO ||--o| RESENA : "guarda el texto de"
+    CATEGORIA ||--o{ COLECCIONABLE : "clasifica"
+    EDITORIAL |o--o{ COLECCIONABLE : "publica"
+    COLECCIONABLE |o--o{ DOCUMENTO : "es descrito en"
+    COLECCIONABLE ||--o{ IMAGEN : "aparece en"
+    IMAGEN ||--o{ IMAGEN_ETIQUETA : "lleva"
+    ETIQUETA ||--o{ IMAGEN_ETIQUETA : "se asigna en"
+    USUARIO ||--o{ CONSULTA : "formula"
+    PREGUNTA |o--o{ CONSULTA : "se ejecuta como"
+    EXPERIMENTO |o--o{ CONSULTA : "agrupa"
+    ESTRATEGIA_CHUNKING |o--o{ CONSULTA : "se aplica en"
+    CONSULTA ||--o| EVALUACION : "se evalúa en"
+    CONSULTA ||--o{ RESULTADO : "obtiene"
+    EMBEDDING_TEXTO |o--o{ RESULTADO : "se recupera como chunk en"
+    IMAGEN |o--o{ RESULTADO : "se recupera como imagen en"
+    DOCUMENTO ||--o{ EMBEDDING_TEXTO : "se fragmenta en"
+    ESTRATEGIA_CHUNKING ||--o{ EMBEDDING_TEXTO : "produce"
+    IMAGEN ||--o{ EMBEDDING_IMAGEN : "se vectoriza en"
+    CONSULTA ||--o| QUERY_EMBEDDING : "se codifica en"
+    CATEGORIA {
+        bigint id_categoria PK
+    }
+    CLIENTE {
+        bigint id_cliente PK, FK
+    }
+    COLECCIONABLE {
+        bigint id_coleccionable PK
+    }
+    CONSULTA {
+        bigint id_consulta PK
+    }
+    DETALLE_PEDIDO {
+        bigint id_detalle PK
+    }
+    DOCUMENTO {
+        bigint id_doc PK
+    }
+    EDITORIAL {
+        bigint id_editorial PK
+    }
+    EMBEDDING_IMAGEN {
+        bigint id_embedding PK
+    }
+    EMBEDDING_TEXTO {
+        bigint id_embedding PK
+    }
+    ESTRATEGIA_CHUNKING {
+        varchar estrategia_chunking PK
+    }
+    ETIQUETA {
+        bigint id_etiqueta PK
+    }
+    EVALUACION {
+        bigint id_eval PK
+    }
+    EXPERIMENTO {
+        bigint id_experimento PK
+    }
+    IMAGEN {
+        bigint id_img PK
+    }
+    IMAGEN_ETIQUETA {
+        bigint id_img PK, FK
+        bigint id_etiqueta PK, FK
+    }
+    MOVIMIENTO_INVENTARIO {
+        bigint id_movimiento PK
+    }
+    PAGO {
+        bigint id_pago PK
+    }
+    PEDIDO {
+        bigint id_pedido PK
+    }
+    PREGUNTA {
+        bigint id_pregunta PK
+    }
+    QUERY_EMBEDDING {
+        bigint id_qemb PK
+    }
+    RESENA {
+        bigint id_resena PK
+    }
+    RESULTADO {
+        bigint id_resultado PK
+    }
+    USUARIO {
+        bigint id_usuario PK
+    }
+    classDef usuarios fill:#E8EEF9,stroke:#3A5BA0,stroke-width:2px
+    classDef catalogo fill:#EAF6EC,stroke:#2E7D32,stroke-width:2px
+    classDef transaccion fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    classDef contenido fill:#F3E8F9,stroke:#6A1B9A,stroke-width:2px
+    classDef experimento fill:#E0F4F4,stroke:#00695C,stroke-width:2px
+    classDef vectorial fill:#FDECEC,stroke:#B71C1C,stroke-width:2px
+    class CATEGORIA catalogo
+    class CLIENTE usuarios
+    class COLECCIONABLE catalogo
+    class CONSULTA experimento
+    class DETALLE_PEDIDO transaccion
+    class DOCUMENTO contenido
+    class EDITORIAL catalogo
+    class EMBEDDING_IMAGEN vectorial
+    class EMBEDDING_TEXTO vectorial
+    class ESTRATEGIA_CHUNKING experimento
+    class ETIQUETA contenido
+    class EVALUACION experimento
+    class EXPERIMENTO experimento
+    class IMAGEN contenido
+    class IMAGEN_ETIQUETA contenido
+    class MOVIMIENTO_INVENTARIO transaccion
+    class PAGO transaccion
+    class PEDIDO transaccion
+    class PREGUNTA experimento
+    class QUERY_EMBEDDING vectorial
+    class RESENA transaccion
+    class RESULTADO experimento
+    class USUARIO usuarios

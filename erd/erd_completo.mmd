@@ -1,0 +1,245 @@
+---
+config:
+  er:
+    layoutDirection: TB
+---
+erDiagram
+    USUARIO ||--o| CLIENTE : "se especializa en"
+    CLIENTE ||--o{ PEDIDO : "realiza"
+    PEDIDO ||--|{ DETALLE_PEDIDO : "incluye"
+    COLECCIONABLE ||--o{ DETALLE_PEDIDO : "se vende en"
+    PEDIDO ||--o{ PAGO : "se paga con"
+    COLECCIONABLE ||--o{ MOVIMIENTO_INVENTARIO : "modifica el stock en"
+    DETALLE_PEDIDO |o--o{ MOVIMIENTO_INVENTARIO : "origina salida"
+    USUARIO |o--o{ MOVIMIENTO_INVENTARIO : "registra"
+    DETALLE_PEDIDO ||--o| RESENA : "es reseñado en"
+    DOCUMENTO ||--o| RESENA : "guarda el texto de"
+    CATEGORIA ||--o{ COLECCIONABLE : "clasifica"
+    EDITORIAL |o--o{ COLECCIONABLE : "publica"
+    COLECCIONABLE |o--o{ DOCUMENTO : "es descrito en"
+    COLECCIONABLE ||--o{ IMAGEN : "aparece en"
+    IMAGEN ||--o{ IMAGEN_ETIQUETA : "lleva"
+    ETIQUETA ||--o{ IMAGEN_ETIQUETA : "se asigna en"
+    USUARIO ||--o{ CONSULTA : "formula"
+    PREGUNTA |o--o{ CONSULTA : "se ejecuta como"
+    EXPERIMENTO |o--o{ CONSULTA : "agrupa"
+    ESTRATEGIA_CHUNKING |o--o{ CONSULTA : "se aplica en"
+    CONSULTA ||--o| EVALUACION : "se evalúa en"
+    CONSULTA ||--o{ RESULTADO : "obtiene"
+    EMBEDDING_TEXTO |o--o{ RESULTADO : "se recupera como chunk en"
+    IMAGEN |o--o{ RESULTADO : "se recupera como imagen en"
+    DOCUMENTO ||--o{ EMBEDDING_TEXTO : "se fragmenta en"
+    ESTRATEGIA_CHUNKING ||--o{ EMBEDDING_TEXTO : "produce"
+    IMAGEN ||--o{ EMBEDDING_IMAGEN : "se vectoriza en"
+    CONSULTA ||--o| QUERY_EMBEDDING : "se codifica en"
+    CATEGORIA {
+        bigint id_categoria PK
+        varchar nombre UK
+    }
+    CLIENTE {
+        bigint id_cliente PK, FK
+        varchar documento_identidad UK
+        varchar telefono
+        varchar direccion
+        varchar ciudad
+    }
+    COLECCIONABLE {
+        bigint id_coleccionable PK
+        varchar sku UK
+        varchar nombre
+        bigint id_categoria FK
+        bigint id_editorial FK
+        int anio
+        numeric precio
+        bool activo
+    }
+    CONSULTA {
+        bigint id_consulta PK
+        bigint id_usuario FK
+        timestamptz fecha
+        text texto_pregunta
+        bigint id_pregunta FK
+        bigint id_experimento FK
+        varchar estrategia_chunking FK
+        text respuesta_generada
+        int tiempo_respuesta_ms
+    }
+    DETALLE_PEDIDO {
+        bigint id_detalle PK
+        bigint id_pedido FK
+        bigint id_coleccionable FK
+        int cantidad
+        numeric precio_unitario
+    }
+    DOCUMENTO {
+        bigint id_doc PK
+        varchar titulo
+        varchar tipo_documento
+        char idioma
+        date fecha
+        varchar fuente
+        text contenido_texto
+        bigint id_coleccionable FK
+    }
+    EDITORIAL {
+        bigint id_editorial PK
+        varchar nombre UK
+        varchar pais
+    }
+    EMBEDDING_IMAGEN {
+        bigint id_embedding PK
+        bigint id_img FK
+        varchar tipo_vector
+        vector512 vector_embedding
+        varchar modelo
+        numeric peso_imagen
+    }
+    EMBEDDING_TEXTO {
+        bigint id_embedding PK
+        bigint id_doc FK
+        varchar estrategia_chunking FK
+        int chunk_id
+        text chunk_texto
+        vector384 vector_embedding
+        varchar modelo
+    }
+    ESTRATEGIA_CHUNKING {
+        varchar estrategia_chunking PK
+        varchar descripcion
+        int chunk_size_tokens
+        int overlap_tokens
+        int max_oraciones
+        int overlap_oraciones
+        numeric umbral_similitud
+        varchar herramienta
+    }
+    ETIQUETA {
+        bigint id_etiqueta PK
+        varchar nombre UK
+    }
+    EVALUACION {
+        bigint id_eval PK
+        bigint id_consulta FK, UK
+        float faithfulness
+        float answer_relevancy
+        float context_recall
+        float context_precision
+        float answer_correctness
+        varchar modelo_eval
+        timestamptz fecha
+    }
+    EXPERIMENTO {
+        bigint id_experimento PK
+        varchar nombre UK
+        text descripcion
+        int top_k_texto
+        int top_k_imagen
+        varchar modelo_embedding
+        varchar modelo_llm
+        numeric temperatura
+        int max_tokens
+        text prompt_plantilla
+        timestamptz fecha
+    }
+    IMAGEN {
+        bigint id_img PK
+        bigint id_coleccionable FK
+        varchar ruta_archivo UK
+        text descripcion
+        timestamptz fecha_carga
+    }
+    IMAGEN_ETIQUETA {
+        bigint id_img PK, FK
+        bigint id_etiqueta PK, FK
+    }
+    MOVIMIENTO_INVENTARIO {
+        bigint id_movimiento PK
+        bigint id_coleccionable FK
+        varchar tipo
+        int cantidad
+        timestamptz fecha
+        bigint id_detalle FK
+        bigint id_usuario FK
+        varchar observacion
+    }
+    PAGO {
+        bigint id_pago PK
+        bigint id_pedido FK
+        timestamptz fecha
+        numeric monto
+        varchar metodo
+        varchar estado
+        varchar referencia UK
+    }
+    PEDIDO {
+        bigint id_pedido PK
+        bigint id_cliente FK
+        timestamptz fecha
+        varchar estado
+        varchar direccion_envio
+    }
+    PREGUNTA {
+        bigint id_pregunta PK
+        text texto_pregunta UK
+        text ground_truth
+        char idioma
+        varchar tipo_documento_objetivo
+    }
+    QUERY_EMBEDDING {
+        bigint id_qemb PK
+        bigint id_consulta FK, UK
+        vector384 vector_embedding
+        varchar modelo_texto
+        vector512 vector_clip
+        varchar modelo_clip
+    }
+    RESENA {
+        bigint id_resena PK
+        bigint id_detalle FK, UK
+        bigint id_doc FK, UK
+        smallint calificacion
+    }
+    RESULTADO {
+        bigint id_resultado PK
+        bigint id_consulta FK
+        bigint id_embedding_texto FK
+        bigint id_img FK
+        smallint posicion
+        float score_similitud
+    }
+    USUARIO {
+        bigint id_usuario PK
+        varchar nombre
+        varchar email UK
+        varchar rol
+        timestamptz fecha_registro
+    }
+    classDef usuarios fill:#E8EEF9,stroke:#3A5BA0,stroke-width:2px
+    classDef catalogo fill:#EAF6EC,stroke:#2E7D32,stroke-width:2px
+    classDef transaccion fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    classDef contenido fill:#F3E8F9,stroke:#6A1B9A,stroke-width:2px
+    classDef experimento fill:#E0F4F4,stroke:#00695C,stroke-width:2px
+    classDef vectorial fill:#FDECEC,stroke:#B71C1C,stroke-width:2px
+    class CATEGORIA catalogo
+    class CLIENTE usuarios
+    class COLECCIONABLE catalogo
+    class CONSULTA experimento
+    class DETALLE_PEDIDO transaccion
+    class DOCUMENTO contenido
+    class EDITORIAL catalogo
+    class EMBEDDING_IMAGEN vectorial
+    class EMBEDDING_TEXTO vectorial
+    class ESTRATEGIA_CHUNKING experimento
+    class ETIQUETA contenido
+    class EVALUACION experimento
+    class EXPERIMENTO experimento
+    class IMAGEN contenido
+    class IMAGEN_ETIQUETA contenido
+    class MOVIMIENTO_INVENTARIO transaccion
+    class PAGO transaccion
+    class PEDIDO transaccion
+    class PREGUNTA experimento
+    class QUERY_EMBEDDING vectorial
+    class RESENA transaccion
+    class RESULTADO experimento
+    class USUARIO usuarios

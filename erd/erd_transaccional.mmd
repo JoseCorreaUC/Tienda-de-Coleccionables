@@ -1,0 +1,116 @@
+---
+config:
+  er:
+    layoutDirection: TB
+---
+erDiagram
+    USUARIO ||--o| CLIENTE : "se especializa en"
+    CLIENTE ||--o{ PEDIDO : "realiza"
+    PEDIDO ||--|{ DETALLE_PEDIDO : "incluye"
+    COLECCIONABLE ||--o{ DETALLE_PEDIDO : "se vende en"
+    PEDIDO ||--o{ PAGO : "se paga con"
+    COLECCIONABLE ||--o{ MOVIMIENTO_INVENTARIO : "modifica el stock en"
+    DETALLE_PEDIDO |o--o{ MOVIMIENTO_INVENTARIO : "origina salida"
+    USUARIO |o--o{ MOVIMIENTO_INVENTARIO : "registra"
+    DETALLE_PEDIDO ||--o| RESENA : "es reseñado en"
+    DOCUMENTO ||--o| RESENA : "guarda el texto de"
+    CATEGORIA ||--o{ COLECCIONABLE : "clasifica"
+    EDITORIAL |o--o{ COLECCIONABLE : "publica"
+    COLECCIONABLE |o--o{ DOCUMENTO : "es descrito en"
+    COLECCIONABLE ||--o{ IMAGEN : "aparece en"
+    CATEGORIA {
+        bigint id_categoria PK
+        varchar nombre UK
+    }
+    CLIENTE {
+        bigint id_cliente PK, FK
+        varchar documento_identidad UK
+        varchar telefono
+        varchar direccion
+        varchar ciudad
+    }
+    COLECCIONABLE {
+        bigint id_coleccionable PK
+        varchar sku UK
+        varchar nombre
+        bigint id_categoria FK
+        bigint id_editorial FK
+        int anio
+        numeric precio
+        bool activo
+    }
+    DETALLE_PEDIDO {
+        bigint id_detalle PK
+        bigint id_pedido FK
+        bigint id_coleccionable FK
+        int cantidad
+        numeric precio_unitario
+    }
+    DOCUMENTO {
+        bigint id_doc PK
+    }
+    EDITORIAL {
+        bigint id_editorial PK
+        varchar nombre UK
+        varchar pais
+    }
+    IMAGEN {
+        bigint id_img PK
+    }
+    MOVIMIENTO_INVENTARIO {
+        bigint id_movimiento PK
+        bigint id_coleccionable FK
+        varchar tipo
+        int cantidad
+        timestamptz fecha
+        bigint id_detalle FK
+        bigint id_usuario FK
+        varchar observacion
+    }
+    PAGO {
+        bigint id_pago PK
+        bigint id_pedido FK
+        timestamptz fecha
+        numeric monto
+        varchar metodo
+        varchar estado
+        varchar referencia UK
+    }
+    PEDIDO {
+        bigint id_pedido PK
+        bigint id_cliente FK
+        timestamptz fecha
+        varchar estado
+        varchar direccion_envio
+    }
+    RESENA {
+        bigint id_resena PK
+        bigint id_detalle FK, UK
+        bigint id_doc FK, UK
+        smallint calificacion
+    }
+    USUARIO {
+        bigint id_usuario PK
+        varchar nombre
+        varchar email UK
+        varchar rol
+        timestamptz fecha_registro
+    }
+    classDef usuarios fill:#E8EEF9,stroke:#3A5BA0,stroke-width:2px
+    classDef catalogo fill:#EAF6EC,stroke:#2E7D32,stroke-width:2px
+    classDef transaccion fill:#FFF3E0,stroke:#E65100,stroke-width:2px
+    classDef contenido fill:#F3E8F9,stroke:#6A1B9A,stroke-width:2px
+    classDef experimento fill:#E0F4F4,stroke:#00695C,stroke-width:2px
+    classDef vectorial fill:#FDECEC,stroke:#B71C1C,stroke-width:2px
+    class CATEGORIA catalogo
+    class CLIENTE usuarios
+    class COLECCIONABLE catalogo
+    class DETALLE_PEDIDO transaccion
+    class DOCUMENTO contenido
+    class EDITORIAL catalogo
+    class IMAGEN contenido
+    class MOVIMIENTO_INVENTARIO transaccion
+    class PAGO transaccion
+    class PEDIDO transaccion
+    class RESENA transaccion
+    class USUARIO usuarios
