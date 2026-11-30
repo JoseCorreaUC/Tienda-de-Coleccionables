@@ -218,7 +218,8 @@ const RELACIONES = [
   ["publica", "Editorial", "Coleccionable", "1:N", "Ambas: parcial", "Algunos productos no tienen editorial identificada."],
   ["es descrito en", "Coleccionable", "Documento", "1:N", "Ambas: parcial", "Fichas y reseñas describen un producto; guías y políticas pueden ser generales."],
   ["aparece en", "Coleccionable", "Imagen", "1:N", "Imagen: total · Coleccionable: parcial", "Cada foto es de un producto; un producto puede no tener fotos."],
-  ["etiqueta (vía Imagen_Etiqueta)", "Imagen", "Etiqueta", "N:M", "Ambas: parcial", "Una imagen tiene varias etiquetas y una etiqueta aplica a varias imágenes."],
+  ["lleva", "Imagen", "Imagen_Etiqueta", "1:N", "Imagen_Etiqueta: total · Imagen: parcial", "Una imagen puede tener varias etiquetas o ninguna. Con \"se asigna en\" resuelve la N:M Imagen–Etiqueta."],
+  ["se asigna en", "Etiqueta", "Imagen_Etiqueta", "1:N", "Imagen_Etiqueta: total · Etiqueta: parcial", "Una etiqueta puede aplicarse a varias imágenes o a ninguna."],
   ["formula", "Usuario", "Consulta", "1:N", "Consulta: total · Usuario: parcial", "Toda consulta tiene un usuario; un usuario puede no haber consultado."],
   ["se ejecuta como", "Pregunta", "Consulta", "1:N", "Ambas: parcial", "Una pregunta se ejecuta una vez por estrategia y experimento; las consultas libres no tienen pregunta."],
   ["agrupa", "Experimento", "Consulta", "1:N", "Ambas: parcial", "Las consultas experimentales comparten el protocolo de su experimento."],
@@ -237,12 +238,12 @@ const sec2 = [
   H1("2. Diseño conceptual (ERD)"),
   H2("2.1 Diagrama entidad-relación"),
   P("Notación usada: Crow's Foot (pata de gallo) · Herramienta: Mermaid. El código fuente está en la carpeta erd/ del repositorio, junto con las imágenes en alta resolución (PNG y SVG)."),
-  P("El ERD tiene 23 entidades y 27 relaciones. Para que sea legible al 100 %, se presenta en tres figuras: la vista general con todas las entidades y relaciones (figura 1) y dos vistas con todos los atributos y llaves, una por zona (figuras 2 y 3). Los colores indican la zona: azul, usuarios; verde, catálogo; naranja, transacciones; morado, contenido; verde azulado, experimento y consultas; rojo, zona vectorial."),
+  P("El ERD tiene 23 entidades y 28 relaciones. Para que sea legible al 100 %, se presenta en tres figuras: la vista general con todas las entidades y relaciones (figura 1) y dos vistas con todos los atributos y llaves, una por zona (figuras 2 y 3). Los colores indican la zona: azul, usuarios; verde, catálogo; naranja, transacciones; morado, contenido; verde azulado, experimento y consultas; rojo, zona vectorial."),
   P("Cada etiqueta está escrita sobre su propia línea y se lee en el sentido \"entidad de origen – verbo – entidad de destino\", como en la tabla 2.3 (por ejemplo, \"Consulta se evalúa en Evaluación\"). La participación se marca con círculo (parcial, mínimo 0) o barra (total, mínimo 1)."),
 ];
 const fig1 = [
   imagen(path.join(RAIZ, "erd", "erd_general.png"), 26.2),
-  PIE("Figura 1. ERD general: 23 entidades y 27 relaciones (se muestra la llave primaria de cada entidad)."),
+  PIE("Figura 1. ERD general: 23 entidades y 28 relaciones (se muestra la llave primaria de cada entidad)."),
 ];
 const fig3 = [
   imagen(path.join(RAIZ, "erd", "erd_rag_vectorial.png"), 24.0),
@@ -347,6 +348,7 @@ const sec3 = [
   B("**Resultados apunta al chunk, no al documento.** id_embedding_texto identifica el fragmento exacto, y por él se llega al documento y a la estrategia. La posición guarda el puesto en el ranking, lo que permite calcular context precision y comparar estrategias."),
   B("**Estrategia, pregunta y experimento en Consultas.** Cada consulta experimental tiene su estrategia y su pregunta, y UNIQUE (id_experimento, id_pregunta, estrategia_chunking) garantiza que cada pregunta se ejecute una vez por estrategia. Se agrega id_experimento a la unicidad para poder repetir el experimento (por ejemplo, con otro LLM) sin borrar la corrida anterior."),
   B("**Preguntas con ground truth en la base.** El conjunto de evaluación vive en la tabla Preguntas; así context_recall y answer_correctness se calculan contra datos de la propia base, y la vista v_metricas_por_estrategia responde RF-06 con una sola consulta."),
+  B("**Evaluación: cero o una por consulta.** El enunciado asocia exactamente una evaluación de calidad a cada consulta. En el modelo, la participación de Consulta es parcial porque la consulta se registra primero y RAGAS la evalúa después de generar la respuesta; entre ambos momentos todavía no tiene evaluación. UNIQUE y NOT NULL sobre id_consulta garantizan que no haya más de una ni evaluaciones sueltas, y en el experimento se verifica con una consulta de control que las 72 tengan la suya antes de comparar estrategias."),
   B("**Estrategias_Chunking como catálogo.** La PK es el nombre de la estrategia, con los mismos valores de la plantilla (fixed-size, sentence-aware, semantic), y guarda los parámetros usados. Embeddings_Texto y Consultas la referencian con una FK."),
   B("**Experimentos guarda el protocolo constante:** k, modelo de embeddings, LLM, temperatura, máximo de tokens y plantilla del prompt."),
   B("**Imagen depende de Coleccionable, no de Documento.** La foto es del producto: borrar una reseña o una ficha ya no borra la foto ni su embedding."),
@@ -395,8 +397,8 @@ const sec6 = [
   H1("6. Entorno ejecutable"),
   tabla(["Elemento", "Valor"], [
     ["Opción", "Supabase + Colab"],
-    ["Versión de PostgreSQL", "[VERSION_PG]"],
-    ["Versión de pgvector", "[VERSION_PGVECTOR]"],
+    ["Versión de PostgreSQL", "PostgreSQL 17.12 (Supabase)"],
+    ["Versión de pgvector", "pgvector 0.8.2 (Supabase)"],
     ["Lenguaje y librerías de conexión", "Python 3 · psycopg 3 (conexión) · sentence-transformers (embeddings) · langchain-text-splitters y nltk (chunking) · ragas (evaluación)"],
     ["Archivo de arranque", "sql/schema.sql (creación del esquema) · sql/pruebas_integridad.sql (verificación)"],
     ["Notebook de Colab", "notebooks/E1_entorno_supabase.ipynb: se conecta con la cadena guardada en Secretos de Colab, ejecuta schema.sql, imprime las versiones y la lista de tablas, corre las pruebas y verifica las dimensiones de los modelos (384 y 512)"],
@@ -457,7 +459,7 @@ const anexo = [
   tabla(["Observación de la revisión", "Ajuste realizado", "Dónde"], [
     ["No hay componente transaccional; el stock es un número suelto.", "Se agregan Cliente, Pedido, Detalle_Pedido, Pago y Movimiento_Inventario. El stock se calcula a partir de los movimientos y un trigger impide vender sin existencias.", "1.1, 1.3 (RF-09 a RF-12), 2, 3, schema.sql"],
     ["Las reseñas no tienen autor (correo del 26 de noviembre).", "Nueva entidad Reseña ligada a la línea de pedido: de ahí salen el cliente y el producto. Un trigger exige pedido entregado y mismo producto; una reseña por compra.", "1.5, 2.3, 3.3"],
-    ["El ERD tiene 10 entidades (mínimo 12) y no muestra la zona vectorial.", "23 entidades y 27 relaciones dibujadas, incluida la zona vectorial, con atributos y llaves.", "2.1, figuras 1 a 3"],
+    ["El ERD tiene 10 entidades (mínimo 12) y no muestra la zona vectorial.", "23 entidades y 28 relaciones dibujadas, incluida la zona vectorial, con atributos y llaves.", "2.1, figuras 1 a 3"],
     ["Etiquetas ambiguas en el ERD (\"tiene exactamente una\", \"recupera\").", "Cada relación tiene una etiqueta única sobre su propia línea, con lectura definida en 2.3.", "2.1, 2.3"],
     ["Imagen depende de Documento (error semántico).", "Imagen depende de Coleccionable (1:N); borrar un documento ya no borra fotos.", "2.3, 3.1"],
     ["Faltan las dependencias funcionales por tabla.", "Tabla de dependencias funcionales de las 23 tablas; el esquema cumple 3FN y FNBC.", "3.2"],
