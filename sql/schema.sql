@@ -630,7 +630,7 @@ INSERT INTO public.Estrategias_Chunking
 VALUES
     ('fixed-size',     'Ventana fija de tokens con solapamiento',
         256, 32, NULL, NULL, NULL,
-        'langchain TokenTextSplitter.from_huggingface_tokenizer (tokenizador de multilingual-e5-small)'),
+        'Ventana propia con el tokenizador de multilingual-e5-small'),
     ('sentence-aware', 'Agrupa oraciones completas con solapamiento de una oración',
         256, NULL, 5, 1, NULL,
         'nltk sent_tokenize (spanish/english según el idioma) + agrupación propia'),
@@ -638,6 +638,11 @@ VALUES
         256, NULL, NULL, NULL, 0.80,
         'Implementación propia con multilingual-e5-small')
 ON CONFLICT (estrategia_chunking) DO NOTHING;
+
+-- Ajuste de la Entrega 2: corrige las bases creadas con la versión anterior.
+UPDATE public.Estrategias_Chunking
+   SET herramienta = 'Ventana propia con el tokenizador de multilingual-e5-small'
+ WHERE estrategia_chunking = 'fixed-size';
 
 INSERT INTO public.Categorias (nombre)
 VALUES ('carta'), ('comic'), ('manga'), ('figura'), ('otro')
