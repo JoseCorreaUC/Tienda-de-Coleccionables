@@ -19,7 +19,10 @@ conservación, reseñas de compradores y políticas, con recuperación híbrida 
 | `erd/erd_completo.png` / `.svg` | ERD completo en alta resolución. |
 | `erd/*.mmd`, `erd/gen_erd.py` | Fuente Mermaid del ERD (se edita en `gen_erd.py`). |
 | `notebooks/E1_entorno_supabase.ipynb` | Notebook de Colab que crea el esquema en Supabase y lo verifica. |
-| `docs/` | Documento de la Entrega 1. |
+| `notebooks/E2_datos.ipynb` | Carga de datos, ventas, estrategias de chunking y piloto del umbral. |
+| `sql/consultas.sql` | Consultas SQL, vectoriales e híbridas de la Entrega 2. |
+| `datos/` | Catálogo, documentos, reseñas, preguntas y fotos (con fuente y licencia) en CSV. |
+| `docs/` | Documento de la Entrega 1 e informe de la Entrega 2. |
 
 ## Cómo levantar el entorno
 
@@ -48,5 +51,5 @@ Requiere PostgreSQL 15 o superior (las vistas usan `security_invoker`).
 | Chunks y preguntas (texto ↔ texto, ES/EN) | `intfloat/multilingual-e5-small` | 384 |
 | Imágenes (píxeles) | `clip-ViT-B-32` (codificador de imagen) | 512 |
 | Pregunta y metadatos de imagen (texto → imagen, ES/EN) | `sentence-transformers/clip-ViT-B-32-multilingual-v1` | 512 |
-| Generación | Groq `llama-3.1-8b-instant`, temperatura 0 | — |
-| Evaluación RAGAS | Groq `llama-3.3-70b-versatile` | — |
+| Generación | Groq `openai/gpt-oss-20b`, temperatura 0, máximo 1.024 tokens | — |
+| Evaluación RAGAS 0.2.15 | Groq `openai/gpt-oss-120b` | — |
