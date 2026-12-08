@@ -1,0 +1,5 @@
+streamlit>=1.50
+psycopg[binary]==3.3.9  # 3.3.10 la bloquea Smart App Control en Windows
+sentence-transformers>=3
+groq>=0.30
+pandas>=2
