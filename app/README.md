@@ -9,8 +9,10 @@ python -m venv $HOME\venv-tienda
 & "$HOME\venv-tienda\Scripts\python.exe" -m pip install -r app\requirements.txt
 Copy-Item .streamlit\secrets.toml.example .streamlit\secrets.toml
 notepad .streamlit\secrets.toml
-& "$HOME\venv-tienda\Scripts\streamlit.exe" run app\app.py
+& "$HOME\venv-tienda\Scripts\python.exe" -m streamlit run app\app.py
 ```
+
+Se abre en http://localhost:8501. Se usa `python.exe -m streamlit` porque Windows (Smart App Control) puede bloquear `streamlit.exe`.
 
 El entorno se crea en la carpeta del usuario porque una ruta de proyecto muy larga impide instalar PyTorch en Windows.
 

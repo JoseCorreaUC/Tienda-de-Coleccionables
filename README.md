@@ -23,6 +23,23 @@ conservación, reseñas de compradores y políticas, con recuperación híbrida 
 | `sql/consultas.sql` | Consultas SQL, vectoriales e híbridas de la Entrega 2. |
 | `datos/` | Catálogo, documentos, reseñas, preguntas y fotos (con fuente y licencia) en CSV. |
 | `docs/` | Documento de la Entrega 1 e informe de la Entrega 2. |
+| `app/` | Interfaz web en Streamlit (ver [app/README.md](app/README.md)). |
+
+## Interfaz
+
+| Pantalla | Qué muestra |
+|---|---|
+| Catálogo | Los productos con foto, tipo, precio y existencias, con filtro por categoría y búsqueda por nombre. |
+| Asistente | Preguntas en lenguaje natural respondidas con RAG, con sus fuentes y las fotos relacionadas. |
+| Resultados | Comparación de las tres estrategias de chunking con las métricas de RAGAS. |
+
+Con las dependencias instaladas y `.streamlit/secrets.toml` completo, desde la raíz del repositorio:
+
+```powershell
+& "$HOME\venv-tienda\Scripts\python.exe" -m streamlit run app\app.py
+```
+
+La instalación paso a paso está en [app/README.md](app/README.md).
 
 ## Cómo levantar el entorno
 
