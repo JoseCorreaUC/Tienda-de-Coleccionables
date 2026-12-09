@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, ImageOps
 
+import consola
 import datos
 import rag
 
@@ -144,10 +145,58 @@ def pagina_resultados():
 
 
 def pagina_laboratorio():
-    """Página oculta (/laboratorio): texto normal -> consulta vectorial o híbrida, solo lectura."""
+    """Página oculta (/laboratorio): búsqueda vectorial/híbrida y consola SQL, ambas de solo lectura."""
     encabezado("🧪", "Laboratorio de consultas",
-               "Escribe en texto normal: se convierte en vector y se busca en la base. "
-               "Solo lectura: no usa el modelo de lenguaje ni guarda nada.")
+               "Busca por significado o consulta la base con SQL. Solo lectura: no guarda nada.")
+    tab_busqueda, tab_sql = st.tabs(["🔎 Búsqueda vectorial / híbrida", "🗄️ Consola SQL"])
+    with tab_busqueda:
+        busqueda_vectorial()
+    with tab_sql:
+        consola_sql()
+
+
+def consola_sql():
+    st.caption("Escribe SQL o descríbelo en español y conviértelo. Solo SELECT/WITH, máximo "
+               f"{consola.LIMITE_FILAS} filas y {consola.TIMEOUT_MS // 1000} s por consulta.")
+    pregunta = st.text_input("Pregunta en lenguaje natural",
+                             placeholder="¿Cuáles son los 5 productos más caros de la categoría carta?")
+    if st.button("✨ Convertir a SQL"):
+        if not pregunta.strip():
+            st.warning("Escribe una pregunta.")
+        else:
+            try:
+                with st.spinner("Generando la consulta..."):
+                    st.session_state["sql_consola"] = consola.a_sql(pregunta)
+                st.session_state.pop("resultado_sql", None)
+            except ValueError as error:
+                st.error(f"La consulta generada no es válida: {error} Reformula la pregunta.")
+            except Exception as error:  # fallo del servicio de lenguaje; no mostrar detalles
+                st.error(f"No se pudo generar la consulta ({type(error).__name__}).")
+    st.session_state.setdefault(
+        "sql_consola", "SELECT sku, nombre, precio\nFROM Coleccionables\nORDER BY precio DESC\nLIMIT 10")
+    sql = st.text_area("Consulta SQL", key="sql_consola", height=180)
+    if st.button("▶ Ejecutar", type="primary"):
+        try:
+            with st.spinner("Ejecutando..."):
+                st.session_state["resultado_sql"] = consola.ejecutar(sql)
+        except ValueError as error:
+            st.session_state.pop("resultado_sql", None)
+            st.error(str(error))
+    if "resultado_sql" in st.session_state:
+        filas, columnas, ms, truncado = st.session_state["resultado_sql"]
+        st.success(f"{len(filas)} fila(s) en {ms} ms" + (f" (se muestran las primeras {consola.LIMITE_FILAS})" if truncado else ""))
+        tabla = pd.DataFrame(filas, columns=columnas)
+        st.dataframe(tabla, hide_index=True, width="stretch")
+        if filas:
+            st.download_button("⬇ Descargar CSV", tabla.to_csv(index=False).encode("utf-8"), "consulta.csv", "text/csv")
+    with st.expander("Tablas y columnas disponibles"):
+        texto, claves = consola.esquema()
+        st.code(texto, language="text")
+        st.caption("Relaciones")
+        st.code(claves, language="text")
+
+
+def busqueda_vectorial():
     c1, c2 = st.columns(2)
     donde = c1.radio("Buscar en", ["Textos", "Fotos"], horizontal=True)
     modo = c2.radio("Tipo de consulta", ["Vectorial", "Híbrida (filtros SQL + vector)"], horizontal=True)
