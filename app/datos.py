@@ -89,3 +89,10 @@ def metricas_por_tipo():
         """,
         (NOMBRE_EXPERIMENTO,),
     )
+
+
+@st.cache_data(ttl=300)
+def anios_documentos():
+    return [f["anio"] for f in _consultar(
+        "SELECT DISTINCT EXTRACT(YEAR FROM fecha)::int AS anio FROM Documentos WHERE fecha IS NOT NULL ORDER BY 1"
+    )]
