@@ -635,7 +635,7 @@ VALUES
         256, NULL, 5, 1, NULL,
         'nltk sent_tokenize (spanish/english según el idioma) + agrupación propia'),
     ('semantic',       'Corta donde cae la similitud coseno entre oraciones consecutivas',
-        256, NULL, NULL, NULL, 0.80,
+        256, NULL, NULL, NULL, 0.83,
         'Implementación propia con multilingual-e5-small')
 ON CONFLICT (estrategia_chunking) DO NOTHING;
 
