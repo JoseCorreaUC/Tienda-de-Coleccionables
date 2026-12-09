@@ -5,6 +5,8 @@
 -- guardado en la base (subconsulta), para poder correrlas sin Python.
 -- Operador <=> = distancia coseno (pgvector). Más pequeña = más parecidos.
 -- score = 1 - distancia = similitud coseno (1 = idénticos).
+-- También se pueden ejecutar en la interfaz: localhost:8501/laboratorio → Consola SQL.
+-- Resultados esperados de cada consulta: informe E2, sección 4.
 -- =====================================================================
 
 
